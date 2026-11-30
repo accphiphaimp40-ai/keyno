@@ -1,0 +1,25 @@
+name: Build iTech Replica IPA
+on:
+  push:
+    paths:
+      - 'ITechReplica_Xcode_Build.zip'
+      - '.github/workflows/build-ipa.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source project
+        run: unzip -q ITechReplica_Xcode_Build.zip -d build-source
+      - name: Build unsigned IPA
+        working-directory: build-source/ITechReplica_Build
+        run: bash build_unsigned_ipa.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ITechReplica-unsigned
+          path: build-source/ITechReplica_Build/dist/ITechReplica-unsigned.ipa
+          if-no-files-found: error
